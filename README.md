@@ -7,7 +7,7 @@
 1. Go to: **https://www.cdc.gov/brfss/annual_data/annual_2014.html**
 2. Download: `2014 BRFSS Data (SAS Transport Format) [ZIP – 69 MB]`
 3. Extract to get: `LLCP2014.XPT`
-4. Rename to `test.csv` or update path in `preprocessing_module.py`
+4. Convert to `test.csv` or contact Tarun @whatsapp9465230898 to receive file via whats app
 
 ### BRFSS 2024 (Pipeline B - AHGA-XGBoost)
 
