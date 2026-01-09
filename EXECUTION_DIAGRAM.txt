@@ -1,0 +1,160 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                  MODULAR ML FRAMEWORK - EXECUTION FLOW                        ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+STEP 1: PREPROCESSING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    ┌─────────────────────────────────────────┐
+    │  Input: test.csv + Meta Data.xlsx      │
+    └──────────────────┬──────────────────────┘
+                       │
+                       ▼
+    ┌─────────────────────────────────────────┐
+    │  preprocessing_module.py                │
+    │  • Load & clean data                    │
+    │  • Detect target variable               │
+    │  • Feature validation (Chi², ANOVA)     │
+    │  • Create train/val/test splits         │
+    │  • Apply transformations                │
+    └──────────────────┬──────────────────────┘
+                       │
+                       ▼
+    ┌─────────────────────────────────────────┐
+    │  Output: preprocessed_data/             │
+    │  • preprocessed_data.pkl (ALL DATA)     │
+    │  • Table1_feature_validation.csv        │
+    └─────────────────────────────────────────┘
+
+    Time: ~1-2 minutes
+    Memory: ~4-8 GB
+
+
+STEP 2: PARALLEL ALGORITHM TRAINING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    ┌───────────────────────────────────────────────────────────────────┐
+    │  All modules read: preprocessed_data/preprocessed_data.pkl        │
+    └────────┬──────────────────────────────────────────────────────────┘
+             │
+             ├─────────────────┬──────────────┬──────────────┬──────────┐
+             ▼                 ▼              ▼              ▼          ▼
+    ┌─────────────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────┐
+    │ Module 1        │ │ Module 2 │ │ Module 3 │ │ Module 4 │ │ Module 5     │
+    │ ─────────────── │ │────────  │ │ ──────── │ │ ──────── │ │ ──────────── │
+    │ CM-XGBoost      │ │ Standard │ │ Random   │ │ Logistic │ │ CM-XGBoost   │
+    │ (WITH Chaos)    │ │ XGBoost  │ │ Forest   │ │Regression│ │ (NO Chaos)   │
+    │                 │ │          │ │          │ │          │ │              │
+    │ • Chaotic maps  │ │• Grid    │ │• Grid    │ │• Grid    │ │• Random init │
+    │ • Memetic GA    │ │  search  │ │  search  │ │  search  │ │• Memetic GA  │
+    │ • Simulated     │ │• 5-fold  │ │• 5-fold  │ │• 5-fold  │ │• Simulated   │
+    │   annealing     │ │  CV      │ │  CV      │ │  CV      │ │  annealing   │
+    │                 │ │          │ │          │ │          │ │              │
+    │ Time: ~20 min   │ │Time:~8min│ │Time:~5min│ │Time:~2min│ │Time: ~20 min │
+    │ Cores: 8        │ │Cores: 8  │ │Cores: 8  │ │Cores: 4  │ │Cores: 8      │
+    │ RAM: 32GB       │ │RAM: 16GB │ │RAM: 16GB │ │RAM: 8GB  │ │RAM: 32GB     │
+    └────────┬────────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘ └──────┬───────┘
+             │               │            │            │              │
+             │               │            │            │              │
+             └───────────────┴────────────┴────────────┴──────────────┘
+                                          │
+                                          ▼
+                           ┌────────────────────────────────┐
+                           │  module_outputs/               │
+                           │  • module1_*_results.pkl       │
+                           │  • module1_*_metrics.csv       │
+                           │  • module2_*_results.pkl       │
+                           │  • module2_*_metrics.csv       │
+                           │  • module3_*_results.pkl       │
+                           │  • module3_*_metrics.csv       │
+                           │  • module4_*_results.pkl       │
+                           │  • module4_*_metrics.csv       │
+                           │  • module5_*_results.pkl       │
+                           │  • module5_*_metrics.csv       │
+                           └────────────────────────────────┘
+
+    SEQUENTIAL: ~55 minutes total (sum of all)
+    PARALLEL:   ~20 minutes total (max of all)
+    Speedup:    ~2.75x with parallel execution
+
+
+STEP 3: FINAL AGGREGATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    ┌────────────────────────────────────────────────────────┐
+    │  final_aggregation.py                                  │
+    │  • Load all module results (*.pkl)                     │
+    │  • Combine metrics into comparison tables              │
+    │  • Perform statistical testing (paired t-tests)        │
+    │  • Generate publication-ready visualizations           │
+    │  • Create comprehensive summary report                 │
+    │  • Package everything into ZIP archive                 │
+    └─────────────────────────┬──────────────────────────────┘
+                              │
+                              ▼
+    ┌────────────────────────────────────────────────────────┐
+    │  final_outputs/                                        │
+    │                                                        │
+    │  📊 TABLES (CSV):                                      │
+    │     • Table1_feature_validation.csv                    │
+    │     • Table2_baseline_comparison.csv                   │
+    │     • Table3_ablation_study.csv                        │
+    │     • Table4_statistical_testing.csv                   │
+    │     • Table5_computational_cost_analysis.csv           │
+    │                                                        │
+    │  📈 FIGURES (PNG, 300 DPI):                            │
+    │     • Figure1_CM_evolution_curve.png                   │
+    │     • Figure2_baseline_comparison.png                  │
+    │     • Figure3_computational_analysis.png               │
+    │     • Figure4_roc_curves.png                           │
+    │     • Figure5_metrics_heatmap.png                      │
+    │                                                        │
+    │  📝 SUMMARY:                                           │
+    │     • SUMMARY_REPORT.txt                               │
+    │                                                        │
+    └─────────────────────────┬──────────────────────────────┘
+                              │
+                              ▼
+                   ┌──────────────────────────┐
+                   │  📦 FINAL DELIVERABLE    │
+                   │                          │
+                   │  analysis_results_       │
+                   │  complete.zip            │
+                   │                          │
+                   │  Ready for download!     │
+                   └──────────────────────────┘
+
+
+
+EXECUTION OPTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    Option 1: Automatic Sequential
+    ───────────────────────────────
+    $ python run_all.py
+    
+    → Runs everything in order
+    → Best for: Testing, debugging, limited resources
+
+    Option 2: Manual Parallel (Bash)
+    ─────────────────────────────────
+    $ python preprocessing_module.py
+    $ python module1_cm_chaos.py & \
+      python module2_xgboost.py & \
+      python module3_randomforest.py & \
+      python module4_logistic.py & \
+      python module5_cm_nochaos.py &
+    $ wait
+    $ python final_aggregation.py
+    
+    → Maximum speed on single machine
+    → Best for: Workstations with multiple cores
+
+    Option 3: HPC Cluster (SLURM)
+    ──────────────────────────────
+    $ bash submit_all_slurm.sh
+    
+    → Submits jobs to cluster scheduler
+    → Automatic dependency management
+    → Best for: HPC environments, large-scale experiments
+
